@@ -150,14 +150,16 @@ mingzhi-director-lab/
 │   └── ci.yml.example               # GitHub Actions CI template (copy manually to enable)
 ├── src/mz/                          # Core backend package (config, db, physics, llm_router, cards, compilers, ontology_seed, evolution, ingest, exports, server, cli, collectors/ego_cu)
 ├── web/                             # Zero-build native HTML/CSS/JS tactical workbench (RHODES / ENDFIELD)
-├── 01_skills/                       # 6 companion breakdown & collection skills (mz-*)
+├── skills.lock.json                 # Single-source lock manifest for 6 companion mz-* skills
 ├── 00_docs/                         # REST API contract, multimodal gateway protocol & film-theory research
 ├── 04_scripts/health-check.ps1      # Offline & online environment/test health check
-├── scripts/check_hygiene.py         # Stdlib-only hygiene & secret/path scanner
+├── scripts/
+│   ├── check_hygiene.py             # Stdlib-only hygiene & secret/path scanner
+│   └── sync_skills.py               # Single-source skill sync script (--source / MZ_SKILLS_DIR / --fetch-git)
 └── tests/                           # 116 deterministic offline pytest tests
 ```
 
-**Strictly Git-Ignored Runtime Artifacts**: `data/`, `.env`, `.venv/`, `00_design_refs/`, `*.db`, `*.sqlite*`, `*.key`, `*.pem`, `*cookie*`, raw video/audio media (`*.mp4`, `*.mov`, `*.wav`, etc.), and binary executables.
+**Strictly Git-Ignored Runtime Artifacts**: `data/`, `.env`, `.venv/`, `01_skills/` (materialized on demand via `skills.lock.json`), `00_design_refs/`, `*.db`, `*.sqlite*`, `*.key`, `*.pem`, `*cookie*`, raw video/audio media (`*.mp4`, `*.mov`, `*.wav`, etc.), and binary executables.
 
 ---
 
@@ -207,7 +209,8 @@ gitleaks detect --no-git --source . --redact
 1. **Multimodal LLM Gateway**: Automatic `B01–B10` extraction, Four-Lens deep analysis, work blueprints, and opt-in LLM polishing require an OpenAI Chat Completions compatible endpoint configured via `MZ_LLM_BASE_URL` / `MZ_LLM_API_KEY`. Without a gateway, physical shot detection, optical-flow keyframing, palette/tonal metrics, blind quiz mode, manual editing, deterministic prompt compilation, and all 116 tests still run 100% offline.
 2. **Media & JS Runtime**: Video probing/decoding requires `ffmpeg` / `ffprobe` plus `scenedetect` and `opencv-python-headless`; frontend module and offline-bundle tests require `Node.js`.
 3. **ASR Fallback**: Defaults to local CPU `faster-whisper` (downloads models into `data/models/` on first audio transcription). `qwen3` mode only calls endpoints advertising `POST /v1/audio/transcriptions` and gracefully falls back to `faster-whisper` otherwise.
-4. **Collection Compliance**: `01_skills/mz-ego-collector/` and `src/mz/collectors/ego_cu.py` are strictly for organizing publicly accessible or authorized reference materials; login walls, QR prompts, and anti-bot challenges must be handed off to a human in a visible browser and never bypassed.
+4. **Collection Compliance**: The `mz-ego-collector` skill (pinned in [`skills.lock.json`](./skills.lock.json)) and `src/mz/collectors/ego_cu.py` are strictly for organizing publicly accessible or authorized reference materials; login walls, QR prompts, and anti-bot challenges must be handed off to a human in a visible browser and never bypassed.
+5. **External Single-Source Skills & Offline Fallback**: The 6 companion `mz-*` skills are maintained in a separate private single-source repository and declared via [`skills.lock.json`](./skills.lock.json) + [`scripts/sync_skills.py`](./scripts/sync_skills.py). Maintainers can set `MZ_SKILLS_DIR` or materialize `01_skills/` locally (gitignored); public clones without access gracefully fall back to built-in `SKILL_DEFAULTS` in `src/mz/cards.py`.
 
 ---
 
@@ -219,6 +222,7 @@ gitleaks detect --no-git --source . --redact
 - [00_docs/backend-api.md](./00_docs/backend-api.md) — Detailed REST API contract
 - [00_docs/magpie_probe.md](./00_docs/magpie_probe.md) — Multimodal gateway protocol notes
 - [00_docs/research/](./00_docs/research/01_film_theory_and_books.md) — Film theory distillation, Four-Lens card dictionary, and GitHub skills survey
-- [01_skills/](./01_skills/mz-direction-analysis/SKILL.md) — 6 companion analysis and collection skills
+- [skills.lock.json](./skills.lock.json) — Single-source lock manifest for 6 companion `mz-*` skills
+- [scripts/sync_skills.py](./scripts/sync_skills.py) — Skill sync helper (`--source` / `MZ_SKILLS_DIR` / `--fetch-git`)
 
 Licensed under the **[MIT License](./LICENSE)** (`© 2026 HeLilyian3126`). Bundled `Saira` font files are licensed under the [SIL Open Font License](./web/assets/fonts/Saira-OFL.txt).

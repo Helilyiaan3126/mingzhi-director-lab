@@ -193,21 +193,17 @@ mingzhi-director-lab/
 │   ├── styles/                      #   tokens.css（RHODES / ENDFIELD 主题变量）与 app.css
 │   └── assets/                      #   等高线 SVG 与开源字体（Saira / Chakra Petch）
 │
-├── 01_skills/                       # 【6 份配套拉片与采集 Agent Skills】
-│   ├── mz-direction-analysis/       #   想法视角（D01–D03）拉片规范
-│   ├── mz-cinematography-analysis/  #   拍法视角（S01–S05）拉片规范
-│   ├── mz-edit-analysis/            #   剪法视角（E01–E03）拉片规范
-│   ├── mz-packaging-motion/         #   视觉包装与动势反推（E04）规范
-│   ├── mz-aigc-reconstruction/      #   AIGC 积木复刻与换皮规范
-│   └── mz-ego-collector/            #   公开素材采集与收件箱批次打包 SOP
+├── skills.lock.json                 # 【6 份配套拉片与采集 Agent Skills 单源锁定清单（mz-*）】
+├── scripts/
+│   ├── check_hygiene.py             # 便携零依赖防泄密与仓库卫生扫描器
+│   └── sync_skills.py               # 单源技能同步脚本（支持 --source / MZ_SKILLS_DIR / --fetch-git）
 │
 ├── 00_docs/                         # 后端接口契约、多模态网关协议与影视理论研究报告
 ├── 04_scripts/health-check.ps1      # 离线 / 在线环境与测试一键体检脚本
-├── scripts/check_hygiene.py         # 便携零依赖防泄密与仓库卫生扫描器
 └── tests/                           # 116 项纯合成离线自动化测试（无真实片库依赖）
 ```
 
-> **Git 严控忽略边界（本地运行生成，绝不提交入库）**：`data/`（含 `mz.db`、抽帧、导入视频与导出包）、`.env`、`.venv/`、`00_design_refs/`、`*.db`、`*.sqlite*`、`*.key`、`*.pem`、`*cookie*`、`*.mp4` / `*.mov` / `*.wav` 等大体积媒体及可执行二进制文件。
+> **Git 严控忽略边界（本地运行生成，绝不提交入库）**：`data/`（含 `mz.db`、抽帧、导入视频与导出包）、`.env`、`.venv/`、`01_skills/`（由 `skills.lock.json` + `scripts/sync_skills.py` 单源按需挂载）、`00_design_refs/`、`*.db`、`*.sqlite*`、`*.key`、`*.pem`、`*cookie*`、`*.mp4` / `*.mov` / `*.wav` 等大体积媒体及可执行二进制文件。
 
 ---
 
@@ -266,7 +262,8 @@ gitleaks detect --no-git --source . --redact
 1. **多模态模型路由依赖**：`B01–B10` 自动解剖、四视角深度推理、全片蓝图与 LLM 润色依赖 OpenAI Chat Completions 兼容网关（默认读取 `MZ_LLM_BASE_URL`）。未配置模型网关时，**物理切镜、光流抽帧、主色板/影调提取、手写刷题、手动编辑、确定性提示词编译及全部 116 项单测均可完全离线运行**。
 2. **本机音视频与前端工具依赖**：视频切镜与抽帧依赖本机安装 `ffmpeg` / `ffprobe` 与 Python 依赖 `scenedetect` / `opencv-python-headless`；前端 ES Module 语法与单文件离线包测试依赖 `Node.js`。
 3. **音频转写降级策略**：默认采用本地 CPU `faster-whisper`（首次转写含音轨视频时下载模型至 `data/models/`）；选择 `qwen3` 时仅接入明确提供 `/v1/audio/transcriptions` 接口的服务，否则自动回退至 `faster-whisper` 并在任务 `warnings_json` 中如实记录原因。
-4. **素材采集与版权合规**：`01_skills/mz-ego-collector/` 与 `src/mz/collectors/ego_cu.py` 仅用于整理用户拥有合法访问权限的公开参考素材；遇登录墙、二维码或反机器人验证时须立即停止并交由人工在可见浏览器中亲自处理，**严禁用于绕过任何访问控制或版权保护机制**。
+4. **素材采集与版权合规**：单源技能 `mz-ego-collector`（见 [skills.lock.json](./skills.lock.json)）与 `src/mz/collectors/ego_cu.py` 仅用于整理用户拥有合法访问权限的公开参考素材；遇登录墙、二维码或反机器人验证时须立即停止并交由人工在可见浏览器中亲自处理，**严禁用于绕过任何访问控制或版权保护机制**。
+5. **外部单源拉片技能与离线回退**：6 份 `mz-*` 拉片与采集技能统一维护在外部单源仓，本仓库通过 [`skills.lock.json`](./skills.lock.json) 与 [`scripts/sync_skills.py`](./scripts/sync_skills.py) 声明版本。维护者可通过环境变量 `MZ_SKILLS_DIR` 直读单源目录或运行同步脚本本地挂接 `01_skills/`（`.gitignore` 已忽略）；公开克隆在无私有技能仓权限时，`src/mz/cards.py` 自动优雅回退至内置 `SKILL_DEFAULTS` 摘要，离线单测不受影响。
 
 ---
 
@@ -280,6 +277,7 @@ gitleaks detect --no-git --source . --redact
 | [00_docs/backend-api.md](./00_docs/backend-api.md) | REST API 契约、导入参数与任务状态细节 |
 | [00_docs/magpie_probe.md](./00_docs/magpie_probe.md) | OpenAI 兼容多模态网关三档路由协议说明 |
 | [00_docs/research/](./00_docs/research/01_film_theory_and_books.md) | 经典影视理论炼化、四视角小卡字典与 GitHub Agent Skills 调研底座 |
-| [01_skills/](./01_skills/mz-direction-analysis/SKILL.md) | 6 份配套四视角拉片、包装反推与收件箱采集技能文档 |
+| [skills.lock.json](./skills.lock.json) | 6 份配套四视角拉片、包装反推与收件箱采集技能（`mz-*`）单源锁定清单 |
+| [scripts/sync_skills.py](./scripts/sync_skills.py) | 外部单源技能同步脚本（配合 `--source` 或 `MZ_SKILLS_DIR` 使用） |
 
 本项目基于 **[MIT License](./LICENSE)** 开源（`© 2026 HeLilyian3126`）；前端内嵌字体 `Saira` 遵循 [SIL Open Font License](./web/assets/fonts/Saira-OFL.txt)。

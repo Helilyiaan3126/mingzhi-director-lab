@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "source_repo": "Helilyiaan3126/personal-agent-skills",
+  "visibility": "private",
+  "pinned_commit": "1c58202fc1a1f91ca3053cbbc7197167658fa459",
+  "target_dir": "01_skills",
+  "skills": [
+    {
+      "name": "mz-direction-analysis",
+      "source_path": "skills/mz-direction-analysis"
+    },
+    {
+      "name": "mz-cinematography-analysis",
+      "source_path": "skills/mz-cinematography-analysis"
+    },
+    {
+      "name": "mz-edit-analysis",
+      "source_path": "skills/mz-edit-analysis"
+    },
+    {
+      "name": "mz-packaging-motion",
+      "source_path": "skills/mz-packaging-motion"
+    },
+    {
+      "name": "mz-aigc-reconstruction",
+      "source_path": "skills/mz-aigc-reconstruction"
+    },
+    {
+      "name": "mz-ego-collector",
+      "source_path": "skills/mz-ego-collector"
+    }
+  ]
+}

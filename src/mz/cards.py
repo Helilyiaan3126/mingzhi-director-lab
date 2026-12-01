@@ -1,7 +1,9 @@
 """四视角卡片、旧数据投影与单镜包装证据。"""
 
 import json
+import os
 import re
+from pathlib import Path
 from statistics import mean
 from typing import Annotated, Literal
 
@@ -368,11 +370,19 @@ class FourLensReport(CardModel):
         return self
 
 
+def _resolve_skills_dir() -> Path:
+    env_dir = os.environ.get("MZ_SKILLS_DIR", "").strip()
+    if env_dir:
+        return Path(env_dir).expanduser()
+    return PROJECT_ROOT / "01_skills"
+
+
 def load_skill_digests() -> dict[str, str]:
+    skills_dir = _resolve_skills_dir()
     digests = {}
     for name, fallback in SKILL_DEFAULTS.items():
         try:
-            text = (PROJECT_ROOT / "01_skills" / name / "SKILL.md").read_text(encoding="utf-8-sig")
+            text = (skills_dir / name / "SKILL.md").read_text(encoding="utf-8-sig")
         except (OSError, UnicodeError):
             text = ""
         match = re.search(r"^##\s+Prompt Rule Digest\s*\n(.*?)(?=^#{1,2}\s|\Z)", text, re.M | re.S)

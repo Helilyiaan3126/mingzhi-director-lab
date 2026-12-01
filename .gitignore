@@ -52,6 +52,9 @@ media_cache/
 *.exe
 *.dll
 
+# Materialized external skills (managed via skills.lock.json & scripts/sync_skills.py)
+01_skills/
+
 # Local scratch & OS/editor files
 todo.md
 .DS_Store

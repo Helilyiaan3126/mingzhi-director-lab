@@ -11,7 +11,7 @@
 | `src/mz/` | 后端核心引擎（FastAPI、SQLite/WAL/FTS5、物理切镜与光流抽帧、四视角小卡、10 块乐高积木、三大编译器、三齿轮自演进、导出器） | 所有路径与端点必须通过 `Settings` / 环境变量配置，严禁写死本机绝对路径。 |
 | `src/mz/collectors/` | 浏览器采集收件箱协议（`ego_cu.py`） | 仅做本地批次校验与入库，严禁编写绕过登录墙或反爬验证的逻辑。 |
 | `web/` | 零构建原生 HTML / CSS / ES Module 前端工作台（`RHODES` 暗色 + `ENDFIELD` 浅色） | 严禁引入打包器或框架依赖；严禁 `setInterval` 全量重绘 DOM；编辑采用防抖静默落盘；新增模块须通过 `tests/test_web.py` 的 Node 语法与离线包校验。 |
-| `01_skills/` | 配套 Agent 拉片技能规范（`mz-*`） | 保持与 `src/mz/cards.py` 四视角卡片字典同步；文档中仅使用 `<REPO_ROOT>` 或相对路径。 |
+| `01_skills/`（已外部化） | 配套 Agent 拉片技能规范（`mz-*`，单源锁定于 `skills.lock.json`） | 源码统一维护在独立私有单源仓；本仓仅留 `skills.lock.json` 与 `scripts/sync_skills.py`（可通过 `MZ_SKILLS_DIR` 直读或本地挂接 `01_skills/`，未挂载时 `src/mz/cards.py` 自动回退内置 `SKILL_DEFAULTS`）。 |
 | `00_docs/` | 接口契约、模型网关协议与经典影视理论研究底座 | 严禁写入未脱敏的真实客户品牌名、本地盘符路径或私有内部地址。 |
 | `04_scripts/` | 启动与离线/在线体检脚本（`health-check.ps1`） | 必须保持相对路径与 `-Offline` 参数可用。 |
 | `scripts/check_hygiene.py` | 便携零依赖安检脚本 | 每次提交前须返回 `0 issues`。 |

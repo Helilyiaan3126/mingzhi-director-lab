@@ -4,7 +4,7 @@
 - **核心改动**：
   - [ ] 后端引擎（`src/mz/`）
   - [ ] 前端导演工作台（`web/`）
-  - [ ] 配套拉片技能 / 文档（`01_skills/` / `00_docs/` / `README*.md`）
+  - [ ] 配套拉片技能清单 / 文档（`skills.lock.json` / `scripts/sync_skills.py` / `00_docs/` / `README*.md`）
   - [ ] 运维脚本与测试（`04_scripts/` / `tests/`）
 
 ## 为什么做这个改动

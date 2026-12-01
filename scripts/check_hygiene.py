@@ -115,6 +115,8 @@ def iter_repo_files(root: Path) -> list[Path]:
         rel_parts = p.relative_to(root).parts
         if any(part in SKIP_DIR_NAMES for part in rel_parts):
             continue
+        if rel_parts and rel_parts[0] == "01_skills":
+            continue
         result.append(p)
     return sorted(result)
 

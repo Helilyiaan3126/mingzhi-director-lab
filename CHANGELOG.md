@@ -4,6 +4,12 @@
 
 ---
 
+## [Unreleased]
+
+### Changed
+- 将 `mz-*` 6 份拉片与采集 Agent Skills 迁出至统一外部单源仓，本仓保留 `skills.lock.json` 与 `scripts/sync_skills.py`（`.gitignore` 忽略本地挂载目录 `01_skills/`）。
+- `src/mz/cards.py` 支持通过 `MZ_SKILLS_DIR` 直读外部单源技能目录；未挂载或无私有仓权限时自动回退内置 `SKILL_DEFAULTS`。
+
 ## [0.1.0] - 2026-12-01
 
 ### 首次公开开源发布（洁净室脱敏版）
