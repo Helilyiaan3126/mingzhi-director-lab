@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mingzhi-director-lab"
+version = "0.1.0"
+description = "明知分析台 — AIGC 全自动拉片拆解、10 块乐高积木解剖、四视角小卡与多引擎提示词编译工作台"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi", "starlette>=0.39", "uvicorn", "httpx", "Pillow",
+    "numpy", "opencv-python-headless", "scenedetect>=0.7", "faster-whisper", "yt-dlp",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+mz = "mz.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+

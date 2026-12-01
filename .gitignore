@@ -1,0 +1,60 @@
+# Python & virtual environment
+.venv/
+.venv*/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Secrets & local environment config (only .env.example may be tracked)
+.env
+.env.*
+!.env.example
+.secrets/
+*cookie*
+*.key
+*.pem
+*.pfx
+id_rsa*
+id_ed25519*
+
+# Runtime data, SQLite databases, extracted frames, models & exports
+data/
+media_cache/
+90_sandbox/
+00_design_refs/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+
+# Heavy media binaries & executables (never commit raw media or binaries)
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.m4v
+*.mts
+*.m2ts
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.exe
+*.dll
+
+# Local scratch & OS/editor files
+todo.md
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

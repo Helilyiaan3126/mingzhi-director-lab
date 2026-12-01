@@ -1,0 +1,67 @@
+@font-face {
+  font-family: Saira;
+  src: url("/assets/fonts/Saira.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 50% 125%;
+  font-display: swap;
+}
+
+@font-face { font-family: "Chakra Petch"; src: url("/assets/fonts/chakra-petch-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Chakra Petch"; src: url("/assets/fonts/chakra-petch-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Chakra Petch"; src: url("/assets/fonts/chakra-petch-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Chakra Petch"; src: url("/assets/fonts/chakra-petch-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --canvas: #121315;
+  --panel: #191B1F;
+  --raised: #22252A;
+  --chip: #2B2F36;
+  --ink: #F0F2F5;
+  --muted: #A9B0B9;
+  --quiet: #8F98A4;
+  --line: #2D3138;
+  --strong-line: #535B65;
+  --trace: #18D1FF;
+  --yellow: #FFD800;
+  --yellow-hover: #FFFA00;
+  --on-yellow: #141518;
+  --danger: #FF7751;
+  --danger-rule: #FF6237;
+  --ok: #6FDCAC;
+  --ok-fill: #183C31;
+  --command: #111214;
+  --command-line: #373A40;
+  --command-ink: #F1F2F3;
+  --command-muted: #A6ABB2;
+  --media-bg: #111;
+  --signal-trio: linear-gradient(90deg, #18D1FF 0 48%, var(--yellow) 48% 74%, #6E747C 74%);
+  --font-body: "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif;
+  --font-wide: Saira, "Chakra Petch", var(--font-body);
+  --font-data: "Chakra Petch", Saira, var(--font-body);
+  --ease: 150ms cubic-bezier(.2,.7,.1,1);
+  --page-pad: clamp(16px, 3vw, 48px);
+  --cut: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+}
+
+:root[data-theme="endfield"] {
+  color-scheme: light;
+  --canvas: #F4F4F2;
+  --panel: #FFFFFF;
+  --raised: #EBEBE7;
+  --chip: #E4E4E0;
+  --ink: #161616;
+  --muted: #5C5C5C;
+  --quiet: #666666;
+  --line: #D9D9D6;
+  --strong-line: #83837E;
+  --trace: #161616;
+  --yellow: #FFFA00;
+  --yellow-hover: #EFEB00;
+  --danger: #A52A25;
+  --danger-rule: #D83C3C;
+  --ok: #15593F;
+  --ok-fill: #D9EEE1;
+  --signal-trio: linear-gradient(90deg, #C4C5BC 0 48%, var(--yellow) 48% 74%, #5A5E55 74%);
+}

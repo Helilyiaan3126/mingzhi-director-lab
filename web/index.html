@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="rhodes">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="明知分析台">
+  <title>明知分析台</title>
+  <script>
+    try {
+      if (localStorage.getItem('mz.theme') === 'endfield') document.documentElement.dataset.theme = 'endfield';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/app.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至工作区</a>
+  <header class="command">
+    <div class="command-row">
+      <div class="brand" aria-label="明知分析台">
+        <b class="brand-mark">MZ<span>//</span></b>
+        <div><strong>明知分析台</strong><div id="library-count" class="command-meta">正在读取片库</div></div>
+      </div>
+      <div class="command-inputs">
+        <label class="work-picker"><span class="sr-only">当前作品</span><select id="work-select" disabled><option>选择作品</option></select></label>
+        <form id="search-form" class="command-search" role="search" autocomplete="off">
+          <label class="sr-only" for="global-search">全库检索</label>
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="global-search" type="search" maxlength="350" placeholder="全库检索" aria-controls="search-results" aria-expanded="false">
+          <kbd class="search-key" aria-hidden="true">↵</kbd>
+          <div id="search-results" class="search-results" role="region" aria-label="全库检索结果" hidden></div>
+        </form>
+      </div>
+      <div class="command-actions">
+        <button type="button" class="button command-button" id="blind-toggle" aria-pressed="false" title="前往全景小卡进行抽帧手写与核对答案">✎ 手写对答案</button>
+        <button type="button" class="button command-button theme-toggle" id="theme-toggle" aria-label="切换罗德岛暗色与终末地浅色主题">
+          <span data-skin="rhodes">RHODES</span><span aria-hidden="true">/</span><span data-skin="endfield">ENDFIELD</span>
+        </button>
+        <button type="button" class="button command-button" id="export-share" data-online-only>⬇ 导出分享包</button>
+        <button type="button" class="button primary" data-import data-online-only>＋ 导入素材</button>
+      </div>
+    </div>
+    <nav class="views" aria-label="工作台视图">
+      <button type="button" data-view="stage" aria-current="page">大屏拉片 <span>STAGE</span></button>
+      <button type="button" data-view="cards">全景小卡 <span>CARDS</span></button>
+      <button type="button" data-view="lexicon">术语与招式 <span>LEXICON</span></button>
+      <button type="button" data-view="ops" data-online-only>演进与导入 <span>OPS</span></button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section id="view-stage" aria-labelledby="stage-title">
+      <header class="view-heading">
+        <div>
+          <p class="eyebrow">// DIRECTOR STAGE</p>
+          <h1 id="stage-title">导演拉片台</h1>
+        </div>
+        <div class="work-readout"><span class="eyebrow">当前作品</span><strong id="stage-work">尚未选择作品</strong></div>
+      </header>
+      <details id="work-blueprint" class="panel work-blueprint" hidden>
+        <summary>全片结构蓝图 <span class="eyebrow">/ BLUEPRINT &amp; PACKAGING</span></summary>
+        <div id="work-blueprint-content" class="stack"></div>
+      </details>
+      <div class="stage-layout">
+        <div class="stage-left">
+          <section class="panel viewer" aria-labelledby="viewer-title">
+            <header class="rail">
+              <h2 id="viewer-title">审片视口 <span class="eyebrow">/ VIEWPORT</span></h2>
+              <div class="button-row"><div id="viewer-state" class="readout">待载入</div>
+                <button type="button" class="button compact" id="storyboard-open" hidden>整片缩略图</button>
+              </div>
+            </header>
+            <div id="viewport" class="viewport">
+              <div id="media-plane" class="media-plane" hidden>
+                <video id="stage-video" preload="auto" playsinline hidden></video>
+                <img id="stage-image" alt="当前单元原图" draggable="false" hidden>
+                <canvas id="composition" aria-hidden="true" hidden></canvas>
+              </div>
+              <div id="media-empty" class="media-empty">
+                <div aria-hidden="true" class="framing-icon"><i></i></div>
+                <strong id="media-message">等待载入素材</strong>
+                <button type="button" class="button primary" data-import data-online-only>导入第一份素材</button>
+              </div>
+              <a id="original-link" class="media-link" target="_blank" rel="noopener" hidden>打开原始文件</a>
+            </div>
+            <div class="transport">
+              <input id="seek" type="range" min="0" max="1" step="any" value="0" aria-label="素材播放位置" hidden>
+              <div class="transport-row">
+                <div id="video-controls" class="button-row" hidden>
+                  <button type="button" class="button icon-button" id="prev-frame" aria-label="后退一帧" title="后退一帧（←）">|◀</button>
+                  <button type="button" class="button icon-button play-button" id="play" aria-label="播放" title="播放 / 暂停（Space）">▶</button>
+                  <button type="button" class="button icon-button" id="next-frame" aria-label="前进一帧" title="前进一帧（→）">▶|</button>
+                  <button type="button" class="button" id="loop" aria-pressed="false" title="在当前镜头之间循环">A–B 循环</button>
+                  <label class="sr-only" for="rate">播放倍速</label>
+                  <select id="rate" class="compact"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
+                </div>
+                <div id="image-controls" class="button-row" hidden>
+                  <button type="button" class="button icon-button" id="zoom-out" aria-label="缩小">−</button>
+                  <output id="zoom-level" class="readout">100%</output>
+                  <button type="button" class="button icon-button" id="zoom-in" aria-label="放大">＋</button>
+                  <button type="button" class="button" id="fit-native" aria-pressed="false" title="切换适应视口与原图像素">适应视口</button>
+                </div>
+                <output id="timecode" class="timecode">--:--:-- / --:--:--</output>
+                <label class="grid-control">构图 <select id="grid-mode" class="compact" disabled>
+                  <option value="">关闭</option><option value="thirds">三分法</option><option value="diagonal">对角线</option>
+                  <option value="golden">黄金螺旋</option><option value="center">中心十字</option>
+                </select></label>
+              </div>
+            </div>
+          </section>
+          <section class="panel strip-panel" aria-labelledby="frames-title">
+            <header class="rail">
+              <h2 id="frames-title">动作拐点 <span class="eyebrow">/ KEYFRAMES</span></h2>
+              <div class="button-row"><span class="readout" id="frames-count">—</span><button type="button" class="button compact" id="sheet-open" hidden>联排图</button></div>
+            </header>
+            <div id="frame-strip" class="frame-strip"><p class="muted">载入镜头后显示动作拐点。</p></div>
+            <div id="palette" class="palette" hidden></div>
+          </section>
+          <section class="panel strip-panel" aria-labelledby="strip-title">
+            <header class="rail">
+              <h2 id="strip-title">分镜胶片轨 <span class="eyebrow">/ FILMSTRIP</span></h2>
+              <span id="strip-count" class="readout">0 个单元</span>
+            </header>
+            <div class="filmstrip" id="filmstrip"><p class="muted">当前作品没有视觉单元。</p></div>
+          </section>
+        </div>
+        <aside class="panel inspector" aria-labelledby="inspector-title">
+          <header class="inspector-head">
+            <div><p class="eyebrow">// UNIT ANALYSIS</p><h2 id="inspector-title">战术解剖</h2></div>
+            <span id="inspector-unit" class="unit-stamp">—</span>
+          </header>
+          <div class="inset-tabs" role="tablist" aria-label="战术解剖">
+            <button type="button" role="tab" id="tab-lego" aria-selected="true" aria-controls="drawer-lego">镜头拆解</button>
+            <button type="button" role="tab" id="tab-compile" aria-selected="false" aria-controls="drawer-compile" tabindex="-1">编译与换皮</button>
+            <button type="button" role="tab" id="tab-notes" aria-selected="false" aria-controls="drawer-notes" tabindex="-1">批注与复刻</button>
+          </div>
+          <div class="save-line"><span id="unit-kind">视觉单元</span><button type="button" class="save-state" id="save-state" title="保存失败时点击重试" disabled>—</button></div>
+          <div class="inspector-scroll">
+            <section id="drawer-lego" role="tabpanel" aria-labelledby="tab-lego"><p class="empty">选择视觉单元，查看画面拆解和提示词。</p></section>
+            <section id="drawer-compile" role="tabpanel" aria-labelledby="tab-compile" hidden></section>
+            <section id="drawer-notes" role="tabpanel" aria-labelledby="tab-notes" hidden></section>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="view-cards" aria-labelledby="cards-title" hidden>
+      <header class="view-heading">
+        <div><p class="eyebrow">// UNIT GALLERY &amp; PRACTICE</p><h1 id="cards-title">全景小卡</h1></div>
+        <div class="cards-head-right">
+          <div id="cards-mode-switch" class="button-row" role="group" aria-label="全景小卡模式">
+            <button type="button" class="button compact primary" data-cards-mode="overview" aria-pressed="true">速览模式</button>
+            <button type="button" class="button compact" data-cards-mode="practice" aria-pressed="false">手写对答案</button>
+          </div>
+          <output id="cards-count" class="readout"></output>
+        </div>
+      </header>
+      <div class="filter-bar panel">
+        <label>范围 <select id="cards-scope"><option value="work">当前作品</option><option value="all">全库镜头</option></select></label>
+        <label class="grow">关键词 <input id="cards-query" type="search" maxlength="350" placeholder="作品、术语、提示词或手记"></label>
+        <label>素材类型 <select id="cards-kind"><option value="">全部素材</option><option value="still">静图</option><option value="shot">视频</option></select></label>
+        <label>视角 <select id="cards-lens"><option value="default">默认概况</option><option value="idea">想法</option><option value="shoot">拍法</option><option value="edit">剪法</option><option value="aigc">AIGC</option></select></label>
+        <label class="check"><input id="cards-star" type="checkbox"> 仅看星标</label>
+        <label class="check"><input id="cards-score" type="checkbox"> 复刻 ≥ 4</label>
+      </div>
+      <div id="practice-toolbar" class="practice-toolbar panel" hidden>
+        <div class="practice-stats">
+          <span class="stat-pill">已练 <b id="p-stat-filled">0/0</b><span class="practice-progress"><i id="p-stat-bar"></i></span></span>
+          <span class="stat-pill ok">掌握 <b id="p-stat-mastered">0</b></span>
+          <span class="stat-pill warn">复盘 <b id="p-stat-review">0</b></span>
+        </div>
+        <div class="button-row">
+          <label>练习筛选 <select id="practice-filter" class="compact">
+            <option value="all">全部镜头</option><option value="incomplete">未填完</option>
+            <option value="review">待复盘</option><option value="mastered">已掌握</option>
+          </select></label>
+          <button type="button" class="button compact" id="practice-cols">▦ 2列视图</button>
+          <button type="button" class="button compact" id="practice-thirds" aria-pressed="false"># 三分线</button>
+          <button type="button" class="button compact" id="practice-toggle-all-ans" aria-pressed="false">👁 全部答案</button>
+          <button type="button" class="button compact" id="practice-export">⬇ 导出复盘</button>
+        </div>
+      </div>
+      <div id="cards-wall" class="cards-wall" aria-live="polite"></div>
+    </section>
+
+    <section id="view-lexicon" aria-labelledby="lexicon-title" hidden>
+      <header class="view-heading"><div><p class="eyebrow">// ONTOLOGY &amp; PATTERNS</p><h1 id="lexicon-title">术语与招式</h1></div></header>
+      <div class="library-layout">
+        <section class="panel"><header class="rail term-rail"><h2>术语本体库</h2><div class="button-row">
+          <label><span class="sr-only">术语状态</span><select id="term-status">
+            <option value="canonical">标准术语</option><option value="candidate">隔离观察区</option><option value="archived">已归档</option>
+          </select></label>
+          <label><span class="sr-only">术语视角</span><select id="term-perspective">
+            <option value="">全部视角</option><option value="idea">想法</option><option value="shoot">拍法</option><option value="edit">剪法</option><option value="aigc">AIGC</option>
+          </select></label>
+        </div></header><div id="term-list" class="panel-body"></div></section>
+        <section class="panel"><header class="rail"><h2>跨片招式库</h2><button type="button" id="cluster" class="button primary" data-online-only>↯ 触发招式聚类</button></header>
+          <div id="pattern-list" class="panel-body"></div></section>
+      </div>
+    </section>
+
+    <section id="view-ops" aria-labelledby="ops-title" hidden>
+      <header class="view-heading"><div><p class="eyebrow">// INGEST &amp; EVOLUTION</p><h1 id="ops-title">演进与导入</h1></div></header>
+      <div class="ops-layout">
+        <section class="panel"><header class="rail"><h2>素材导入中心</h2></header><div id="import-home"></div></section>
+        <div id="jobs-home"><section id="jobs-dock" class="panel"><header class="rail"><h2>导入任务</h2><span id="jobs-count" class="readout">0 运行中</span></header><div id="jobs-list" class="panel-body"></div></section></div>
+        <section class="panel approvals"><header class="rail"><h2>自演进审批台</h2><span class="badge danger">红灯审批</span></header>
+          <div class="panel-body"><p class="approval-copy">提案保存在本地，绝不自动写入外部记忆库。</p>
+            <div class="button-row"><label class="check"><input id="select-proposals" type="checkbox"> 全选提案</label>
+              <button type="button" id="export-proposals" class="button primary" disabled>导出所选审批单</button><span id="proposal-downloads" class="button-row"></span></div>
+            <div id="proposal-list"></div></div></section>
+      </div>
+    </section>
+  </main>
+
+  <template id="import-template">
+    <form class="import-form panel-body">
+      <div class="source-options" role="group" aria-label="导入来源">
+        <label><input type="radio" name="source" value="path" checked> 本机路径</label>
+        <label><input type="radio" name="source" value="url"> 视频直链</label>
+        <label><input type="radio" name="source" value="files"> 文件上传</label>
+      </div>
+      <label data-source="path">文件或文件夹路径 <input name="path" type="text" placeholder="./samples/clip.mp4" required></label>
+      <label data-source="url" hidden>公开链接 <input name="url" type="url" placeholder="https://…"></label>
+      <div class="file-zone" data-source="files" hidden>
+        <label>拖入媒体，也可选择文件 <input name="files" type="file" accept="image/*,video/*,.mkv,.avi,.mts,.m2ts,.tif,.tiff" multiple></label>
+        <output class="file-readout"></output>
+      </div>
+      <label>作品名称（可选） <input name="title" type="text" maxlength="300"></label>
+      <label>元数据 JSON / CSV 本机路径（可选） <input name="metadata" type="text" placeholder="./samples/metadata.csv"></label>
+      <div class="two-columns">
+        <label>分析档位 <select name="tier"><option value="pro_vision">Pro 精品 / Gemini 4</option><option value="batch_vision">Batch Fast / Codex</option><option value="physical">仅物理拆片</option></select></label>
+        <label>音频引擎 <select name="asr"><option value="whisper">faster-whisper</option><option value="qwen3">Qwen3</option><option value="none">跳过</option></select></label>
+      </div>
+      <div class="button-row">
+        <button type="submit" class="button primary">提交导入</button>
+        <button type="button" class="button inbox-button">扫描 Inbox 监听目录</button>
+      </div>
+      <p class="import-status muted" role="status"></p>
+      <div class="import-links button-row" hidden></div>
+    </form>
+  </template>
+  <dialog class="dialog import-dialog" id="import-dialog" aria-labelledby="import-title">
+    <header class="rail"><h2 id="import-title">导入素材</h2><button type="button" data-close class="button">关闭</button></header>
+    <div class="import-layout"><div id="import-modal"></div><div id="import-jobs"></div></div>
+  </dialog>
+  <dialog class="dialog sheet-dialog" id="sheet-dialog" aria-labelledby="sheet-title">
+    <header class="rail"><h2 id="sheet-title">带水印联排图</h2><button type="button" data-close class="button">关闭</button></header><img id="sheet-image" alt="当前镜头的拐点帧联排图">
+  </dialog>
+  <dialog class="dialog sheet-dialog" id="storyboard-dialog" aria-labelledby="storyboard-title">
+    <header class="rail"><h2 id="storyboard-title">整片缩略图</h2><button type="button" data-close class="button">关闭</button></header>
+    <img id="storyboard-image" alt="整片分镜缩略图">
+  </dialog>
+  <dialog class="dialog" id="share-dialog" aria-labelledby="share-title">
+    <header class="rail"><h2 id="share-title">下载分享包</h2><button type="button" data-close class="button">关闭</button></header>
+    <div id="share-downloads" class="panel-body stack"></div>
+  </dialog>
+  <dialog class="dialog" id="term-dialog" aria-labelledby="term-title">
+    <header class="rail"><h2 id="term-title"></h2><button type="button" data-close class="button">关闭</button></header><div id="term-detail" class="panel-body"></div>
+  </dialog>
+  <dialog class="dialog" id="merge-dialog" aria-labelledby="merge-title">
+    <header class="rail"><h2 id="merge-title">合并术语</h2><button type="button" data-close class="button">关闭</button></header>
+    <form id="merge-form" class="panel-body stack"><label>归入术语 <select id="merge-target" required></select></label>
+      <button type="submit" class="button primary">合并为别名</button><p id="merge-error" class="muted" role="status"></p></form>
+  </dialog>
+  <div id="term-preview" class="term-preview" hidden></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

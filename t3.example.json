@@ -1,0 +1,23 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "scripts": [
+    {
+      "name": "启动明知分析台",
+      "command": "cmd /c 启动明知分析台.bat",
+      "icon": "play",
+      "runOnWorktreeCreate": false
+    },
+    {
+      "name": "离线体检与单测",
+      "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File 04_scripts/health-check.ps1 -Offline",
+      "icon": "test",
+      "runOnWorktreeCreate": false
+    },
+    {
+      "name": "全链路自检与单测",
+      "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File 04_scripts/health-check.ps1",
+      "icon": "test",
+      "runOnWorktreeCreate": false
+    }
+  ]
+}
