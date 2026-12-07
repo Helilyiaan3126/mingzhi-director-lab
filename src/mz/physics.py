@@ -34,8 +34,13 @@ def probe_video(path: Path) -> dict:
     )
     if not duration or fps <= 0:
         raise ValueError("无法确定有效时长或帧率")
+    width, height = video["width"], video["height"]
+    rotation = next((side["rotation"] for side in video.get("side_data_list", [])
+                     if side.get("side_data_type") == "Display Matrix" and "rotation" in side), 0)
+    if rotation % 180 == 90:
+        width, height = height, width
     return {
-        "width": video["width"], "height": video["height"], "duration": duration, "fps": fps,
+        "width": width, "height": height, "duration": duration, "fps": fps,
         "has_audio": any(item["codec_type"] == "audio" for item in probe["streams"]),
         "codec": video.get("codec_name"),
     }
