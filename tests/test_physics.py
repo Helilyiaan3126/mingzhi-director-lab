@@ -1,8 +1,12 @@
+import json
+import os
+import subprocess
+import unittest
 from hashlib import sha256
 from pathlib import Path
+from unittest.mock import patch
 
 import httpx
-import os
 import pytest
 from PIL import Image
 
@@ -72,6 +76,40 @@ def test_hard_cut_short_shots_keep_own_colors_and_three_frames(video_samples, tm
     assert [unit["physics_json"]["temperature"] for unit in units] == ["warm", "cool"]
     assert units[0]["keyframes_json"][-1]["time_sec"] < 1.5
     assert units[1]["keyframes_json"][0]["time_sec"] == 1.5
+
+
+class VideoProbeRotationTests(unittest.TestCase):
+    def test_quarter_turns_swap_display_axes(self):
+        for angle, expected in [(90, (96, 160)), (-90, (96, 160)), (180, (160, 96)), (0, (160, 96))]:
+            with self.subTest(angle=angle):
+                video = {"codec_type": "video", "width": 160, "height": 96, "duration": "3", "avg_frame_rate": "24/1"}
+                if angle:
+                    video["side_data_list"] = [{"side_data_type": "Display Matrix", "rotation": angle}]
+                with patch.object(physics.subprocess, "run") as probe:
+                    probe.return_value.stdout = json.dumps({"streams": [video], "format": {}})
+                    result = physics.probe_video(Path("clip.mp4"))
+                self.assertEqual((result["width"], result["height"]), expected)
+
+
+def test_display_rotation_matches_shot_geometry_and_keyframes(video_samples, tmp_path):
+    rotated = tmp_path / "rotated.mp4"
+    options = subprocess.run(["ffmpeg", "-hide_banner", "-h", "full"], capture_output=True, check=True).stdout
+    source = ["-i", str(video_samples["cut"])]
+    if b"-display_rotation" in options:
+        remux = ["-display_rotation", "90", *source]
+    else:
+        remux = [*source, "-metadata:s:v:0", "rotate=90"]
+    subprocess.run([
+        "ffmpeg", "-nostdin", "-v", "error", *remux, "-c", "copy", str(rotated),
+    ], check=True, capture_output=True)
+
+    shots = physics.analyze_video(rotated, tmp_path / "frames", Settings(tmp_path))
+    assert len(shots) == 2
+    for shot in shots:
+        metrics = shot["physics_json"]
+        assert (metrics["width"], metrics["height"], metrics["aspect_ratio"]) == (96, 160, "3:5")
+        with Image.open(shot["thumbnail_path"]) as thumbnail:
+            assert thumbnail.size == (96, 160)
 
 
 def test_short_high_motion_samples_peak():
